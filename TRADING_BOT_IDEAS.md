@@ -135,6 +135,135 @@ the "AI" layer once the base pipeline works, treat 4 as a research track.
 
 ---
 
+## Scope: personal use, small money, spare-time project
+
+Locked in from discussion:
+
+- **Personal use only**, not a product.
+- **Small capital**, paper trading first, "attach it and see how it works."
+- **Spare-time project** — no deadline pressure.
+- **No Python yet**, but willing to learn if needed. Already comfortable with
+  JavaScript (this repo is vanilla JS + Netlify functions).
+
+That last point actually matters a lot for the plan below.
+
+---
+
+## What language does this actually need?
+
+**Python is the de facto standard for retail/quant trading**, and for good
+reason — it has the deepest ecosystem:
+
+- `pandas`/`numpy` for data wrangling
+- `vectorbt` / `backtrader` / `zipline-reloaded` for backtesting — genuinely
+  best-in-class, nothing on other platforms matches them
+- `ccxt` (crypto exchanges), `alpaca-py` (US stocks) for market data + orders
+- `scikit-learn`/`pytorch` if you ever go down the ML-prediction road
+- By far the most tutorials, Stack Overflow answers, and open-source strategy
+  code to learn from
+
+**But you already know JavaScript, and that's a legitimate path too:**
+- `ccxt` has a full JS/TypeScript port — same exchange coverage as the Python
+  version (Binance, Coinbase, Kraken, etc.), including their sandbox/testnet
+  endpoints for paper trading.
+- You could build this the same way you built the weather app: a Node script
+  or Netlify scheduled function that pulls price data, runs a strategy, and
+  places test orders. Zero new language to learn to get a first version
+  running.
+- The gap: no JS equivalent of `vectorbt`/`backtrader` for serious backtesting.
+  You'd end up hand-rolling backtest loops, which is doable for simple
+  strategies but gets tedious once you want walk-forward validation, multiple
+  strategies compared side by side, etc.
+
+**My actual recommendation:** start in **JavaScript** to get something real
+running fast and confirm you enjoy this (reuse what you already know — same
+stack as this repo). If it clicks and you want to seriously iterate on
+strategies, learn just enough Python for the backtesting side — that's a much
+smaller lift than "learning Python" broadly. Realistically 1–2 weeks of spare
+time to get from zero to comfortable with pandas + a backtest library if
+you're already fluent in another language; the syntax isn't the hard part,
+the pandas/dataframe mental model is.
+
+**Other languages used in quant trading, for context (none of these needed
+for this project):**
+- **C++ / Rust** — institutional high-frequency trading, microsecond
+  execution speed. Total overkill for a personal small-money bot.
+- **R** — common in academic/statistical finance research, less common for
+  execution.
+- **Julia** — growing in quant research for speed + readable syntax, smaller
+  ecosystem than Python.
+- **SQL** — useful regardless of language once you're storing historical
+  data/trade logs.
+
+---
+
+## How long would this actually take?
+
+Rough spare-time estimates, assuming a few hours a week:
+
+| Milestone | Estimate |
+|---|---|
+| First script pulling live crypto price data | A weekend |
+| Simple rule-based strategy (e.g. MA crossover) running against a testnet/paper account | 1–2 weeks |
+| Real backtesting w/ historical data, fees, and a benchmark comparison | 2–3 weeks (longer if learning Python for this part) |
+| Confidence the strategy isn't just overfit noise (walk-forward validation, out-of-sample testing) | Ongoing — weeks to months |
+| Comfortable running it live with small real money | Only after weeks/months of stable paper performance |
+
+So: **a working paper-trading bot is very achievable in a few weeks of spare
+time.** A bot you actually trust with real money, even small amounts, is a
+months-long iteration process — not because the code is hard, but because
+proving a strategy isn't luck takes time by nature (you need it to survive
+different market conditions).
+
+---
+
+## Is it actually feasible / worth it?
+
+Split into two separate questions, because the honest answer differs:
+
+- **"Can I build a working automated trading bot?"** — Yes, absolutely, and
+  relatively quickly. This part is a normal software project.
+- **"Will it reliably make money?"** — Genuinely uncertain, and the honest
+  base rate is against you. Most systematic retail strategies, after fees and
+  slippage, don't beat just holding an index fund or even holding BTC/ETH
+  over the same period. That's not pessimism specific to you — it's true of
+  the vast majority of people who try this, including many with more
+  quant background.
+
+Given your actual constraints — personal use, small money, spare time,
+curiosity — I'd frame this as: **worth doing as a project, not as a plan for
+income.** The realistic upside is (a) you learn a lot about markets, data,
+and building automated systems, (b) you end up with something genuinely fun
+to tinker with and watch, and (c) there's a real but modest chance a small
+edge exists that nets you some extra money over time. Treat any profit as a
+bonus, not the point — and only ever risk money you'd be fine losing entirely,
+since that's the realistic downside case.
+
+That said — not pointless at all. It's a legitimately good learning project,
+and "attach small money and see how it works" with paper trading first is
+exactly the right way to approach it.
+
+---
+
+## Suggested first concrete step
+
+Given everything above, smallest useful first milestone:
+
+1. Pick one exchange with a good sandbox/testnet (e.g. Binance testnet, or
+   Alpaca paper trading if you'd rather do US stocks).
+2. Node.js script (reusing your existing stack) that: pulls recent price
+   candles → computes a simple moving-average crossover signal → logs what it
+   *would* do.
+3. Once that's solid, wire it to actually place paper orders via the
+   exchange's sandbox API.
+4. Let it run for a couple weeks, look at the results together, decide
+   whether to invest in proper backtesting (Python) or keep iterating in JS.
+
+That gets you something real running within days, not weeks — and answers
+your "is this even feasible" question empirically instead of theoretically.
+
+---
+
 ## Open questions to lock down before writing code
 
 1. Asset class: crypto (easier to start, 24/7, good testnets) vs. US equities
